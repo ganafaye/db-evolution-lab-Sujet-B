@@ -1,0 +1,6 @@
+CREATE TABLE formations (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    code VARCHAR(20) NOT NULL UNIQUE,
+    libelle VARCHAR(150) NOT NULL,
+    duree_mois INTEGER NOT NULL CHECK (duree_mois > 0)
+);

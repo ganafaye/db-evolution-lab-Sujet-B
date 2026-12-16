@@ -1,0 +1,6 @@
+CREATE TABLE etudiants (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nom VARCHAR(100) NOT NULL,
+    prenom VARCHAR(100) NOT NULL,
+    date_naissance DATE NOT NULL
+);
