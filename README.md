@@ -6,7 +6,6 @@
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![Flyway](https://img.shields.io/badge/Flyway-13.14.0-CC0200)
 ![Liquibase](https://img.shields.io/badge/Liquibase-À%20renseigner-2962FF)
-![Node.js](https://img.shields.io/badge/Node.js-Backend%20prévu-339933?logo=node.js&logoColor=white)
 ![License](https://img.shields.io/badge/License-Académique-lightgrey)
 
 ---
