@@ -1,0 +1,17 @@
+
+databaseChangeLog:
+  - changeSet:
+      id: 005-create-index-inscriptions-etudiant
+      author: liquibase-lab
+      comment: "V5 - Creation d'un index sur la colonne etudiant_id"
+      changes:
+        - createIndex:
+            tableName: inscriptions
+            indexName: idx_inscriptions_etudiant_id
+            columns:
+              - column:
+                  name: etudiant_id
+      rollback:
+        - dropIndex:
+            tableName: inscriptions
+            indexName: idx_inscriptions_etudiant_id
