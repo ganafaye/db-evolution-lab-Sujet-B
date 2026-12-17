@@ -1,0 +1,50 @@
+
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-etudiants
+      author: liquibase-lab
+
+      comment: "V1 - Creation de la table des etudiants"
+
+      changes:
+        - createTable:
+            tableName: etudiants
+            remarks: "Table contenant les informations des etudiants"
+
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_etudiants
+                    nullable: false
+
+              - column:
+                  name: nom
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: prenom
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: filiere
+                  type: VARCHAR(150)
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: niveau
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+
+      rollback:
+        - dropTable:
+            tableName: etudiants
