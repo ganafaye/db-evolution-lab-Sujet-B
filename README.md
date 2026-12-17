@@ -425,128 +425,318 @@ Les résultats obtenus montrent que Flyway permet :
 
 ## 8. Partie Liquibase
 
-Cette partie est consacrée à l'implémentation de Liquibase sur la base `universite_liquibase`.
+Cette partie est consacrée à l'étude et à l'implémentation de Liquibase sur la base PostgreSQL `universite_liquibase`.
+
+Liquibase est un outil open source de gestion des évolutions de bases de données. Il permet de décrire, versionner, appliquer et suivre les modifications apportées à un schéma de base de données.
+
+Contrairement à une approche reposant uniquement sur des scripts SQL versionnés, Liquibase utilise des fichiers appelés *changelogs*, qui regroupent des unités de modification appelées *changesets*.
 
 ### 8.1. Présentation de Liquibase
 
-À compléter.
+Liquibase permet d'automatiser la gestion des changements apportés aux bases de données tout au long du cycle de vie d'une application.
+
+Un changeset représente une modification précise du schéma ou des données. Il est identifié notamment par un identifiant, un auteur et le fichier changelog auquel il appartient.
+
+Liquibase offre plusieurs possibilités :
+
+- Décrire les évolutions de manière déclarative.
+- Exécuter des instructions SQL personnalisées.
+- Conserver un historique des changements appliqués.
+- Vérifier la cohérence des changelogs.
+- Définir des conditions d'exécution avec les préconditions.
+- Organiser les migrations à l'aide de contextes et de labels.
+- Définir des opérations de retour arrière lorsque cela est possible.
 
 ### 8.2. Architecture et configuration
 
-À compléter.
+Dans DB Evolution Lab, Liquibase est destiné à fonctionner avec la base PostgreSQL indépendante `universite_liquibase`.
+
+L'architecture générale repose sur les composants suivants :
+
+| Composant | Rôle |
+|---|---|
+| PostgreSQL 17 | Système de gestion de bases de données |
+| Liquibase | Outil de gestion des migrations |
+| Changelogs | Fichiers décrivant les évolutions |
+| Changesets | Unités individuelles de modification |
+| DATABASECHANGELOG | Historique des changesets exécutés |
+| DATABASECHANGELOGLOCK | Gestion des verrous pendant les migrations |
+| Docker | Environnement d'exécution conteneurisé |
+
+La configuration de connexion devra cibler la base :
+
+```text
+Base de données : universite_liquibase
+SGBD            : PostgreSQL 17
+```
+
+Les paramètres de connexion seront définis à partir des variables d'environnement afin d'éviter de stocker les informations sensibles directement dans les fichiers de configuration.
 
 ### 8.3. Organisation des changelogs
 
-À compléter.
+Liquibase organise les évolutions à travers des fichiers changelog.
+
+Chaque changelog peut contenir plusieurs changesets ou faire référence à d'autres fichiers de migration.
+
+Un changeset est généralement caractérisé par :
+
+- Un identifiant (`id`).
+- Un auteur (`author`).
+- Une définition du changement.
+- Éventuellement, des préconditions.
+- Éventuellement, des instructions de rollback.
+
+Cette organisation permet de regrouper les modifications de manière logique et de conserver une trace de leur exécution.
+
+L'organisation définitive des fichiers sera présentée avec l'arborescence de l'implémentation.
 
 ### 8.4. Formats de changelogs étudiés
 
+Liquibase prend en charge plusieurs formats de description des migrations.
+
 #### 8.4.1. Format XML
 
-À compléter.
+XML permet de décrire les changements à l'aide d'une structure hiérarchique.
+
+Il facilite l'organisation des changesets et permet d'utiliser les différentes balises proposées par Liquibase pour représenter les opérations sur la base de données.
 
 #### 8.4.2. Format YAML
 
-À compléter.
+YAML permet de décrire les migrations avec une syntaxe plus concise et lisible.
+
+Il constitue une alternative intéressante au XML pour les équipes souhaitant organiser les changements dans des fichiers plus légers.
 
 #### 8.4.3. Format JSON
 
-À compléter.
+JSON permet également de représenter les changelogs sous une forme structurée.
+
+Il peut être utilisé dans des environnements où les fichiers JSON sont déjà largement employés pour la configuration et les échanges de données.
 
 #### 8.4.4. Format SQL
 
-À compléter.
+Liquibase prend également en charge les migrations écrites directement en SQL.
+
+Cette possibilité permet de conserver un contrôle précis sur les instructions exécutées tout en bénéficiant des mécanismes de suivi et de gestion des migrations de Liquibase.
 
 ### 8.5. Implémentation des évolutions
 
+Afin de garantir une comparaison équitable avec Flyway, Liquibase doit reproduire le même scénario fonctionnel sur la base `universite_liquibase`.
+
+Les évolutions attendues sont les suivantes.
+
 #### 8.5.1. Création de la table `etudiants`
 
-À compléter.
+Création de la table contenant les informations principales des étudiants :
+
+- Identifiant unique.
+- Nom.
+- Prénom.
+- Date de naissance.
 
 #### 8.5.2. Ajout de la colonne `email`
 
-À compléter.
+Ajout d'une colonne `email` à la table `etudiants`, accompagnée d'une contrainte d'unicité afin d'éviter les doublons.
 
 #### 8.5.3. Création de la table `formations`
 
-À compléter.
+Création de la table `formations` avec :
+
+- Un identifiant.
+- Un code unique.
+- Un libellé.
+- Une durée exprimée en mois.
+- Une contrainte garantissant une durée strictement positive.
 
 #### 8.5.4. Création de la table `inscriptions`
 
-À compléter.
+Création de la table permettant d'associer les étudiants aux formations.
+
+Cette table doit intégrer :
+
+- Une clé primaire.
+- Une clé étrangère vers `etudiants`.
+- Une clé étrangère vers `formations`.
+- Une date d'inscription.
+- Un statut.
+- Une contrainte d'unicité sur le couple étudiant-formation.
+- Une contrainte de validation des statuts autorisés.
 
 #### 8.5.5. Ajout de l'index
 
-À compléter.
+Création d'un index sur la colonne `formation_id` de la table `inscriptions` afin de faciliter les recherches et les opérations portant sur les inscriptions par formation.
 
 ### 8.6. Exécution des migrations
 
-À compléter.
+Liquibase propose plusieurs commandes pour gérer le cycle de vie des migrations.
+
+| Commande | Fonction |
+|---|---|
+| `update` | Applique les changesets en attente |
+| `status` | Affiche les changements en attente |
+| `validate` | Vérifie la cohérence des changelogs |
+| `history` | Consulte l'historique des changements |
+| `rollback` | Annule des changements lorsque les instructions nécessaires sont disponibles |
+| `clearCheckSums` | Supprime les checksums enregistrés afin qu'ils puissent être recalculés |
+
+Les commandes seront adaptées à la configuration Docker retenue pour le projet.
 
 ### 8.7. Gestion de l'historique
 
-À compléter.
+Liquibase utilise principalement deux tables techniques pour suivre les migrations.
+
+**DATABASECHANGELOG**
+
+Cette table conserve les informations relatives aux changesets exécutés.
+
+Elle permet notamment de retrouver :
+
+- L'identifiant du changeset.
+- Son auteur.
+- Le fichier changelog correspondant.
+- La date d'exécution.
+- Le numéro d'ordre d'exécution.
+- Le checksum.
+- Le type d'exécution.
+
+**DATABASECHANGELOGLOCK**
+
+Cette table permet de gérer les verrous nécessaires pendant les opérations de migration.
+
+Elle contribue à éviter que plusieurs processus Liquibase exécutent simultanément des migrations incompatibles sur une même base.
 
 ### 8.8. Validation des changements
 
-À compléter.
+Liquibase propose la commande `validate`, qui permet de vérifier la cohérence des changelogs et de détecter certaines erreurs dans leur définition.
+
+Cette validation intervient avant l'exécution des changements et contribue à sécuriser le processus de migration.
+
+Elle doit être complétée par des contrôles SQL permettant de vérifier que les tables, les colonnes, les contraintes et les index attendus sont effectivement présents dans PostgreSQL.
 
 ### 8.9. Gestion des erreurs et des modifications
 
-À compléter.
+Liquibase conserve les informations relatives aux changesets exécutés et utilise son historique pour déterminer les changements qui restent à appliquer.
+
+Lorsqu'une erreur survient, il est nécessaire d'examiner le message retourné, de vérifier l'état de la base et d'identifier le changeset concerné.
+
+Les modifications apportées à un changeset déjà exécuté doivent être maîtrisées afin de préserver la cohérence entre les fichiers de migration et l'historique enregistré dans la base.
+
+Liquibase propose également des mécanismes de gestion des checksums et de retour arrière, selon la nature des changements.
 
 ### 8.10. Expérimentations complémentaires
 
-À compléter.
+Les expérimentations complémentaires ont pour objectif d'étudier plus précisément :
+
+- La validation des changelogs.
+- La gestion des checksums.
+- Le comportement après modification d'un changeset déjà exécuté.
+- La gestion des erreurs de migration.
+- Les mécanismes de rollback.
+- La cohérence entre l'historique et le schéma réel.
+
+Les résultats et les preuves de ces expérimentations seront ajoutés après leur réalisation.
 
 ### 8.11. Résultats obtenus
 
-À compléter.
+Les résultats de l'implémentation seront présentés à partir des vérifications effectuées sur `universite_liquibase`.
+
+Les contrôles porteront notamment sur :
+
+- L'application des cinq évolutions.
+- La présence des trois tables métier.
+- La conformité des colonnes et des contraintes.
+- La présence de l'index attendu.
+- Le contenu de `DATABASECHANGELOG`.
+- Le fonctionnement des commandes de validation.
+- Les résultats des expérimentations complémentaires.
 
 ### 8.12. Bilan de l'implémentation Liquibase
 
-À compléter.
+Cette section présentera le bilan de l'utilisation de Liquibase dans le scénario universitaire.
+
+Elle permettra notamment d'évaluer :
+
+- La facilité de configuration.
+- La lisibilité des changelogs.
+- La gestion des changements.
+- La traçabilité des migrations.
+- Les mécanismes de validation.
+- Les possibilités de rollback.
+- Les avantages et les limites observés.
+
+Le bilan définitif sera établi à partir des résultats expérimentaux.
+
+---
 
 ## 9. Comparaison Flyway / Liquibase
 
-Cette section a pour objectif de confronter les deux outils à partir du scénario universitaire commun.
+Cette section a pour objectif de confronter Flyway et Liquibase à partir du même scénario universitaire et des résultats obtenus lors des expérimentations.
 
-La comparaison finale sera complétée après la réalisation et la vérification des expérimentations Liquibase.
-
-Les critères retenus sont :
-
-| Critère | Flyway | Liquibase |
-|---|---|---|
-| Approche de migration | À comparer | À comparer |
-| Formats de migration | À comparer | À comparer |
-| Organisation des fichiers | À comparer | À comparer |
-| Gestion de l'historique | À comparer | À comparer |
-| Validation des migrations | À comparer | À comparer |
-| Gestion des modifications | À comparer | À comparer |
-| Gestion des erreurs | À comparer | À comparer |
-| Facilité de configuration | À comparer | À comparer |
-| Lisibilité | À comparer | À comparer |
-| Reproductibilité | À comparer | À comparer |
+Les deux outils permettent de gérer les évolutions d'une base de données PostgreSQL, mais adoptent des approches différentes concernant la description des changements, leur organisation et leur suivi.
 
 ### 9.1. Comparaison fonctionnelle
 
-À compléter.
+Flyway repose principalement sur des migrations versionnées. Dans notre expérimentation, les changements sont décrits dans cinq fichiers SQL indépendants.
+
+Liquibase repose sur des changelogs regroupant des changesets identifiés par un auteur et un identifiant.
+
+Les deux approches permettent d'organiser les évolutions dans le temps et d'assurer leur application contrôlée.
 
 ### 9.2. Comparaison technique
 
-À compléter.
+Sur le plan technique, Flyway privilégie une approche directe avec des scripts SQL.
+
+Liquibase propose plusieurs formats de description : XML, YAML, JSON et SQL. Il permet également d'utiliser des mécanismes complémentaires comme les préconditions, les contextes et les labels.
+
+Les deux outils peuvent être intégrés dans un environnement Docker et fonctionner avec PostgreSQL.
 
 ### 9.3. Comparaison des mécanismes de traçabilité
 
-À compléter.
+Flyway conserve l'historique des migrations dans la table `flyway_schema_history`.
+
+Liquibase utilise principalement les tables `DATABASECHANGELOG` et `DATABASECHANGELOGLOCK`.
+
+Ces mécanismes permettent de connaître les changements exécutés et de suivre l'évolution de la base de données.
 
 ### 9.4. Comparaison des mécanismes de validation et de réparation
 
-À compléter.
+Flyway propose les commandes `validate` et `repair`.
 
-### 9.5. Synthèse des résultats
+Dans notre expérimentation, `validate` a permis de détecter une modification apportée à une migration déjà exécutée, tandis que `repair` a permis de rétablir la cohérence des checksums sur une base de test isolée.
 
-À compléter.
+Liquibase propose également une commande `validate` et des mécanismes de gestion des checksums, notamment avec `clearCheckSums`.
+
+Les deux solutions permettent donc de contrôler la cohérence des migrations, mais leurs procédures de réparation ne sont pas identiques.
+
+### 9.5. Tableau comparatif
+
+| Critère | Flyway | Liquibase |
+|---|---|---|
+| Approche de migration | Migrations versionnées | Changelogs et changesets |
+| Formats de migration | SQL dans notre expérimentation | XML, YAML, JSON et SQL |
+| Organisation des fichiers | Scripts indépendants numérotés | Changelogs et changesets |
+| Identification des changements | Numéro de version | Identifiant et auteur |
+| Gestion de l'historique | `flyway_schema_history` | `DATABASECHANGELOG` |
+| Gestion des verrous | Mécanisme interne | `DATABASECHANGELOGLOCK` |
+| Validation des migrations | `validate` | `validate` |
+| Gestion des checksums | Checksum par migration | MD5SUM par changeset |
+| Réparation | `repair` | `clearCheckSums` pour les checksums |
+| Rollback | Selon les fonctionnalités disponibles et les scripts d'annulation | Rollback intégré, selon les changements et instructions disponibles |
+| Intégration Docker | Configuration et migrations vérifiées | À documenter après expérimentation |
+| Facilité de prise en main | Approche directe avec SQL | Approche plus structurée |
+| Flexibilité | Grande liberté avec SQL | Plusieurs formats et fonctionnalités déclaratives |
+| Maintenabilité | Bonne avec des migrations versionnées | Bonne avec des changelogs structurés |
+
+### 9.6. Synthèse des résultats
+
+Flyway et Liquibase répondent au même besoin général : assurer une gestion contrôlée, versionnée et traçable des évolutions de bases de données.
+
+Flyway se distingue par une approche simple et directe, particulièrement adaptée aux projets dans lesquels les développeurs souhaitent maîtriser les instructions SQL exécutées.
+
+Liquibase propose une approche plus structurée, avec plusieurs formats de description et des fonctionnalités complémentaires pour organiser et contrôler les changements.
+
+Le choix entre les deux outils dépend du contexte technique, de la complexité du projet, des habitudes de l'équipe et du niveau de flexibilité recherché.
+
+La conclusion comparative définitive sera établie après la vérification des expérimentations Liquibase et la confrontation des résultats obtenus sur les deux bases PostgreSQL.
 
 ### 12.1. Arrêter les services
 
