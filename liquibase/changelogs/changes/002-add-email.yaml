@@ -1,0 +1,29 @@
+
+databaseChangeLog:
+  - changeSet:
+      id: 002-add-email
+      author: liquibase-lab
+
+      comment: "V2 - Ajout de l'adresse email aux etudiants"
+
+      changes:
+        - addColumn:
+            tableName: etudiants
+            columns:
+              - column:
+                  name: email
+                  type: VARCHAR(255)
+
+        - addUniqueConstraint:
+            tableName: etudiants
+            columnNames: email
+            constraintName: uk_etudiants_email
+
+      rollback:
+        - dropUniqueConstraint:
+            tableName: etudiants
+            constraintName: uk_etudiants_email
+
+        - dropColumn:
+            tableName: etudiants
+            columnName: email
