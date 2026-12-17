@@ -1,0 +1,58 @@
+
+databaseChangeLog:
+  - changeSet:
+      id: 004-create-inscriptions
+      author: liquibase-lab
+
+      comment: "V4 - Creation de la table des inscriptions"
+
+      changes:
+        - createTable:
+            tableName: inscriptions
+            remarks: "Table associant les etudiants aux formations"
+
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_inscriptions
+                    nullable: false
+
+              - column:
+                  name: etudiant_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: formation_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+
+              - column:
+                  name: date_inscription
+                  type: DATE
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: inscriptions
+            baseColumnNames: etudiant_id
+            constraintName: fk_inscriptions_etudiants
+            referencedTableName: etudiants
+            referencedColumnNames: id
+
+        - addForeignKeyConstraint:
+            baseTableName: inscriptions
+            baseColumnNames: formation_id
+            constraintName: fk_inscriptions_formations
+            referencedTableName: formations
+            referencedColumnNames: id
+
+      rollback:
+        - dropTable:
+            tableName: inscriptions
